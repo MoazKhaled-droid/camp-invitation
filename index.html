@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAMP — New Year Event Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --teal: #1E434C;
+      --teal-dark: #153138;
+      --olive: #7F9351;
+      --olive-light: #93A765;
+      --terracotta: #C6817B;
+      --terracotta-dark: #A9645E;
+      --mustard: #E0A229;
+      --mustard-soft: #EBB548;
+      --tangerine: #E55928;
+      --cream: #F4EFE0;
+      --cream-dark: #EAE2CC;
+      --ink: #172B30;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--cream);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Risograph paper-grain texture overlay (3–5% opacity) */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    /* Subtle modular background grid */
+    .bg-pattern {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.12;
+      background-image:
+        radial-gradient(var(--teal) 1px, transparent 1px),
+        linear-gradient(to right, rgba(30,67,76,0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30,67,76,0.12) 1px, transparent 1px);
+      background-size: 28px 28px, 112px 112px, 112px 112px;
+      background-position: 0 0, 0 0, 0 0;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1rem 3rem;
+    }
+
+    /* Top utility bar */
+    .top-bar {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      left: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .brand-pill, .icon-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--cream);
+      border: 2px solid var(--teal);
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal);
+      box-shadow: 3px 3px 0 var(--teal);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .brand-pill {
+      cursor: default;
+    }
+
+    .icon-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--teal);
+      background: #FFFDF7;
+    }
+
+    .icon-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--teal);
+    }
+
+    /* Floating corner decorative sprigs/stars */
+    .deco-float {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.88;
+      mix-blend-mode: multiply;
+    }
+    .deco-tl { top: 4.2rem; left: 1.5rem; width: 72px; animation: gentleFloat 6s ease-in-out infinite; }
+    .deco-br { bottom: 1.5rem; right: 1.5rem; width: 84px; animation: gentleFloat 7s ease-in-out infinite reverse; }
+    .deco-bl { bottom: 2rem; left: 2rem; width: 56px; animation: gentleFloat 5.5s ease-in-out infinite 0.5s; }
+    .deco-tr { top: 4.8rem; right: 2rem; width: 52px; animation: gentleFloat 6.5s ease-in-out infinite 1s; }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(4deg); }
+    }
+
+    @media (max-width: 640px) {
+      .deco-float { opacity: 0.45; transform: scale(0.75); }
+      .deco-tl { top: 3.8rem; left: -0.5rem; }
+      .deco-br { bottom: 0.5rem; right: -0.5rem; }
+      .deco-bl, .deco-tr { display: none; }
+    }
+
+    /* ============================================================
+       STAGE 1: CLOSED ENVELOPE VIEW
+    ============================================================ */
+    .stage {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .envelope-scene {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      perspective: 1200px;
+    }
+
+    .envelope-caption {
+      text-align: center;
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(1.25rem, 3vw, 1.6rem);
+      color: var(--teal);
+      line-height: 1.2;
+    }
+
+    .envelope-sub {
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--teal);
+      opacity: 0.85;
+      margin-top: -0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10.5;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.3s cubic-bezier(.22,1,.36,1);
+    }
+
+    .envelope-wrapper:hover:not(.opening) {
+      transform: translateY(-6px) rotate(-0.6deg);
+    }
+
+    .envelope-wrapper:focus-visible .envelope-body {
+      box-shadow: 0 0 0 4px var(--mustard), 10px 10px 0 var(--teal-dark);
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--teal);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 10px 10px 0 var(--mustard);
+      overflow: hidden;
+      transition: box-shadow 0.3s ease;
+    }
+
+    /* Inner geometric cream liner visible when flap opens */
+    .envelope-liner {
+      position: absolute;
+      inset: 6px;
+      border-radius: 10px;
+      background: var(--cream);
+      background-image:
+        repeating-linear-gradient(45deg, rgba(127,147,81,0.18) 0 8px, transparent 8px 16px);
+      z-index: 1;
+    }
+
+    /* Peeking letter card */
+    .envelope-letter {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 10%;
+      bottom: 8%;
+      background: var(--cream);
+      border: 2.5px solid var(--teal);
+      border-radius: 10px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      text-align: center;
+      transform: translateY(8%);
+      transition: transform 0.75s cubic-bezier(.22,1,.36,1) 0.22s;
+    }
+
+    .envelope-letter h3 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1rem, 3vw, 1.35rem);
+      color: var(--teal);
+    }
+
+    .envelope-letter span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--tangerine);
+      margin-bottom: 0.35rem;
+    }
+
+    /* Envelope side & bottom folds */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-pocket-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Decorative CAMP geometric tile band along bottom */
+    .envelope-tile-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 22px;
+      z-index: 4;
+      display: flex;
+      border-top: 2px solid var(--ink);
+    }
+    .envelope-tile-band span {
+      flex: 1;
+    }
+
+    /* Top hinged flap */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58%;
+      z-index: 5;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.65s cubic-bezier(.4,0,.2,1);
+      backface-visibility: visible;
+      filter: drop-shadow(0 4px 0 rgba(23,43,48,0.22));
+    }
+
+    /* Wax seal button centered on flap */
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      width: clamp(82px, 19vw, 104px);
+      height: clamp(82px, 19vw, 104px);
+      border-radius: 50%;
+      background: var(--terracotta);
+      border: 3px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--cream);
+      box-shadow: 0 6px 0 var(--terracotta-dark), 0 0 0 0 rgba(224,162,41,0.7);
+      animation: sealPulse 2.4s ease-in-out infinite;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .wax-seal::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--cream);
+      opacity: 0.7;
+    }
+
+    .wax-seal .seal-text {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    @keyframes sealPulse {
+      0% { box-shadow: 0 6px 0 var(--terracotta-dark), 0 0 0 0 rgba(224,162,41,0.65); }
+      60% { box-shadow: 0 6px 0 var(--terracotta-dark), 0 0 0 18px rgba(224,162,41,0); }
+      100% { box-shadow: 0 6px 0 var(--terracotta-dark), 0 0 0 0 rgba(224,162,41,0); }
+    }
+
+    /* Opening animation class */
+    .envelope-wrapper.opening .envelope-flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+    .envelope-wrapper.opening .wax-seal {
+      transform: translate(-50%, -50%) scale(0.4) rotate(-25deg);
+      opacity: 0;
+    }
+    .envelope-wrapper.opening .envelope-letter {
+      transform: translateY(-28%);
+    }
+
+    .open-hint-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: var(--tangerine);
+      color: var(--cream);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 0.78rem 1.65rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 4px 4px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .open-hint-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .open-hint-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    /* ============================================================
+       STAGE 2: OPENED BENTO-GRID INVITATION CARD
+    ============================================================ */
+    .hidden {
+      display: none !important;
+    }
+
+    .invitation-card {
+      width: 100%;
+      max-width: 780px;
+      background: var(--cream);
+      border: 3.5px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 10px 10px 0 var(--teal);
+      overflow: hidden;
+      animation: cardReveal 0.65s cubic-bezier(.16,1,.3,1) forwards;
+    }
+
+    @keyframes cardReveal {
+      from {
+        opacity: 0;
+        transform: translateY(36px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Top geometric CAMP tile ribbon */
+    .tile-ribbon {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      height: 36px;
+      border-bottom: 3px solid var(--ink);
+    }
+
+    @media (max-width: 600px) {
+      .tile-ribbon {
+        grid-template-columns: repeat(6, 1fr);
+        height: 28px;
+      }
+      .tile-ribbon .hide-sm { display: none; }
+    }
+
+    .tile-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 2px solid var(--ink);
+      overflow: hidden;
+    }
+    .tile-cell:last-child { border-right: none; }
+
+    /* Bento Grid inside the invitation */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 0;
+    }
+
+    .bento-cell {
+      padding: 1.75rem;
+      border-bottom: 3px solid var(--ink);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Hero compartment */
+    .bento-hero {
+      grid-column: span 12;
+      background: var(--teal);
+      color: var(--cream);
+      padding: clamp(2rem, 5vw, 3.25rem) clamp(1.4rem, 4vw, 2.75rem);
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--mustard-soft);
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 5.2vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+      max-width: 18ch;
+      margin: 0 auto 1.35rem;
+    }
+
+    .plus-one-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: var(--mustard);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 0.7rem 1.35rem;
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+      box-shadow: 4px 4px 0 var(--ink);
+      transform: rotate(-1.4deg);
+      transition: transform 0.2s ease;
+    }
+
+    .plus-one-stamp:hover {
+      transform: rotate(0.8deg) scale(1.03);
+    }
+
+    .hero-star-left {
+      position: absolute;
+      top: 1.25rem;
+      left: 1.25rem;
+      opacity: 0.9;
+    }
+
+    .hero-star-right {
+      position: absolute;
+      bottom: 1.25rem;
+      right: 1.5rem;
+      opacity: 0.9;
+    }
+
+    @media (max-width: 560px) {
+      .hero-star-left, .hero-star-right {
+        width: 34px;
+        height: 34px;
+        opacity: 0.65;
+      }
+    }
+
+    /* Offer compartments */
+    .bento-offer-left {
+      grid-column: span 6;
+      background: var(--olive);
+      color: var(--cream);
+      border-right: 3px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .bento-offer-right {
+      grid-column: span 6;
+      background: var(--terracotta);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    @media (max-width: 680px) {
+      .bento-offer-left, .bento-offer-right {
+        grid-column: span 12;
+        border-right: none;
+      }
+    }
+
+    .offer-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      width: fit-content;
+      padding: 0.3rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 2px solid var(--ink);
+    }
+
+    .tag-cream {
+      background: var(--cream);
+      color: var(--teal);
+    }
+
+    .tag-tangerine {
+      background: var(--tangerine);
+      color: var(--cream);
+    }
+
+    .offer-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(1.4rem, 3vw, 1.75rem);
+      line-height: 1.15;
+    }
+
+    .offer-desc {
+      font-size: 0.96rem;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .offer-icon-corner {
+      align-self: flex-end;
+      mix-blend-mode: multiply;
+      opacity: 0.85;
+    }
+
+    /* Callout quote strip */
+    .bento-strip {
+      grid-column: span 12;
+      background: var(--cream-dark);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.35rem 1.75rem;
+    }
+
+    .strip-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .strip-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--teal);
+      border: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .strip-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--teal);
+    }
+
+    .strip-sub {
+      font-size: 0.86rem;
+      color: var(--ink);
+      opacity: 0.8;
+    }
+
+    /* Actions footer */
+    .bento-actions {
+      grid-column: span 12;
+      background: var(--cream);
+      border-bottom: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      padding: 1.5rem 1.75rem 1.75rem;
+    }
+
+    .btn-primary, .btn-secondary, .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border-radius: 12px;
+      padding: 0.8rem 1.35rem;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2.5px solid var(--ink);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    .btn-primary {
+      background: var(--tangerine);
+      color: var(--cream);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .btn-primary:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+
+    .btn-secondary {
+      background: var(--mustard);
+      color: var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .btn-secondary:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+
+    .btn-ghost {
+      background: var(--cream);
+      color: var(--teal);
+      box-shadow: 3px 3px 0 var(--teal);
+    }
+    .btn-ghost:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--teal); background: #FFFDF7; }
+
+    .btn-primary:active, .btn-secondary:active, .btn-ghost:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    /* ============================================================
+       RSVP MODAL (In-page, sandbox-safe)
+    ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(21, 49, 56, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 80;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 8px 8px 0 var(--mustard);
+      overflow: hidden;
+      animation: modalPop 0.25s ease-out;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-head {
+      background: var(--teal);
+      color: var(--cream);
+      padding: 1.15rem 1.4rem;
+      border-bottom: 3px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: var(--cream);
+      color: var(--teal);
+      border: 2px solid var(--ink);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-body {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--teal);
+      margin-bottom: 0.35rem;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      border: 2px solid var(--teal);
+      background: #FFFDF7;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--tangerine);
+      box-shadow: 0 0 0 3px rgba(229,89,40,0.2);
+    }
+
+    /* Pass preview inside modal */
+    .pass-ticket {
+      background: var(--teal);
+      color: var(--cream);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 1.25rem;
+      position: relative;
+      text-align: center;
+    }
+
+    .pass-code {
+      display: inline-block;
+      margin-top: 0.75rem;
+      background: var(--mustard);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 0.35rem 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      font-size: 0.95rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--cream);
+      border: 2px solid var(--mustard);
+      padding: 0.65rem 1.25rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div class="bg-pattern" aria-hidden="true"></div>
+
+  <!-- Top Utility Bar -->
+  <header class="top-bar">
+    <div class="brand-pill" aria-label="CAMP Brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3L21 20H3L12 3Z" fill="#1E434C" stroke="#1E434C" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M12 11L16.5 20H7.5L12 11Z" fill="#E0A229"/>
+      </svg>
+      <span>CAMP</span>
+    </div>
+    <button id="soundToggle" class="icon-btn" type="button" aria-label="Toggle sound effects">
+      <span id="soundIcon">🔊</span>
+      <span id="soundLabel">Sound On</span>
+    </button>
+  </header>
+
+  <!-- Floating Geometric Brand Accents -->
+  <svg class="deco-float deco-tl" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+    <path d="M40 4L47 28L71 21L52 38L71 55L47 48L40 72L33 48L9 55L28 38L9 21L33 28L40 4Z" fill="#E0A229"/>
+  </svg>
+  <svg class="deco-float deco-tr" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+    <circle cx="20" cy="20" r="12" fill="#7F9351"/>
+    <circle cx="40" cy="20" r="12" fill="#7F9351"/>
+    <circle cx="20" cy="40" r="12" fill="#7F9351"/>
+    <circle cx="40" cy="40" r="12" fill="#7F9351"/>
+    <circle cx="30" cy="30" r="5" fill="#F4EFE0"/>
+  </svg>
+  <svg class="deco-float deco-bl" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+    <path d="M8 48C14 30 28 18 50 12C44 32 30 46 8 48Z" fill="#C6817B"/>
+    <path d="M12 45C24 34 34 26 47 16" stroke="#1E434C" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <svg class="deco-float deco-br" viewBox="0 0 90 90" fill="none" aria-hidden="true">
+    <path d="M10 70C20 40 35 20 80 15C70 48 52 70 10 70Z" fill="#7F9351"/>
+    <circle cx="25" cy="25" r="10" fill="#E55928"/>
+    <path d="M18 65C32 48 48 34 72 22" stroke="#1E434C" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+
+  <main class="page-wrap">
+    <!-- STAGE 1: CLOSED ENVELOPE -->
+    <section id="closedStage" class="stage" aria-label="Closed New Year Event Invitation Envelope">
+      <div class="envelope-scene">
+        <p class="envelope-caption">You have a New Year invitation from CAMP</p>
+        <p class="envelope-sub">Tap the wax seal to open your card</p>
+
+        <div id="envelopeTrigger" class="envelope-wrapper" role="button" tabindex="0" aria-label="Click to open the CAMP New Year Event invitation">
+          <div class="envelope-body">
+            <div class="envelope-liner"></div>
+
+            <div class="envelope-letter">
+              <span>CAMP • NEW YEAR</span>
+              <h3>We invite you to attend<br/>the New Year Event!</h3>
+            </div>
+
+            <!-- Side & Bottom Folds -->
+            <div class="envelope-pocket">
+              <svg class="envelope-pocket-svg" viewBox="0 0 520 341" preserveAspectRatio="none">
+                <polygon points="0,0 260,185 0,341" fill="#193A42" stroke="#172B30" stroke-width="2.5"/>
+                <polygon points="520,0 260,185 520,341" fill="#193A42" stroke="#172B30" stroke-width="2.5"/>
+                <polygon points="0,341 260,165 520,341" fill="#1E434C" stroke="#172B30" stroke-width="2.5"/>
+              </svg>
+            </div>
+
+            <!-- CAMP Geometric bottom strip -->
+            <div class="envelope-tile-band" aria-hidden="true">
+              <span style="background:#7F9351;"></span>
+              <span style="background:#E0A229;"></span>
+              <span style="background:#C6817B;"></span>
+              <span style="background:#F4EFE0;"></span>
+              <span style="background:#E55928;"></span>
+              <span style="background:#7F9351;"></span>
+              <span style="background:#E0A229;"></span>
+              <span style="background:#C6817B;"></span>
+            </div>
+
+            <!-- Top Hinged Flap -->
+            <div class="envelope-flap">
+              <svg width="100%" height="100%" viewBox="0 0 520 198" preserveAspectRatio="none">
+                <polygon points="0,0 520,0 260,192" fill="#234D57" stroke="#172B30" stroke-width="3"/>
+                <polygon points="40,12 480,12 260,170" fill="none" stroke="#E0A229" stroke-width="2" stroke-dasharray="6 6" opacity="0.65"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Wax Seal Trigger -->
+          <div class="wax-seal" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 40 40" fill="none">
+              <path d="M20 2L24 14L36 10L26 20L36 30L24 26L20 38L16 26L4 30L14 20L4 10L16 14L20 2Z" fill="#E0A229"/>
+            </svg>
+            <span class="seal-text">Open</span>
+          </div>
+        </div>
+
+        <button id="openBtn" class="open-hint-btn" type="button">
+          <span>Open Invitation</span>
+          <span aria-hidden="true">✦</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2: OPENED BENTO-GRID INVITATION -->
+    <section id="openStage" class="stage hidden" aria-label="Opened CAMP New Year Event Invitation">
+      <article class="invitation-card">
+        <!-- Geometric Tile Ribbon -->
+        <div class="tile-ribbon" aria-hidden="true">
+          <div class="tile-cell" style="background:#1E434C;">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z" fill="#E0A229"/></svg>
+          </div>
+          <div class="tile-cell" style="background:#E0A229;">
+            <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4" fill="#1E434C"/><circle cx="16" cy="8" r="4" fill="#1E434C"/><circle cx="8" cy="16" r="4" fill="#1E434C"/><circle cx="16" cy="16" r="4" fill="#1E434C"/></svg>
+          </div>
+          <div class="tile-cell" style="background:#7F9351;">
+            <svg width="24" height="16" viewBox="0 0 24 16"><path d="M0 8Q6 2 12 8T24 8" fill="none" stroke="#F4EFE0" stroke-width="2.5"/></svg>
+          </div>
+          <div class="tile-cell" style="background:#C6817B;">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 4L20 19H4Z" fill="#F4EFE0"/></svg>
+          </div>
+          <div class="tile-cell" style="background:#F4EFE0;">
+            <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="5" cy="5" r="2" fill="#E55928"/><circle cx="15" cy="5" r="2" fill="#E55928"/><circle cx="10" cy="10" r="2" fill="#1E434C"/><circle cx="5" cy="15" r="2" fill="#E55928"/><circle cx="15" cy="15" r="2" fill="#E55928"/></svg>
+          </div>
+          <div class="tile-cell" style="background:#E55928;">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 18A8 8 0 0 1 20 18Z" fill="#F4EFE0"/></svg>
+          </div>
+          <div class="tile-cell hide-sm" style="background:#1E434C;">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 6H21M3 12H21M3 18H21M6 3V21M12 3V21M18 3V21" stroke="#F4EFE0" stroke-width="1.5" opacity="0.7"/></svg>
+          </div>
+          <div class="tile-cell hide-sm" style="background:#E0A229;">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z" fill="#E55928"/></svg>
+          </div>
+          <div class="tile-cell hide-sm" style="background:#7F9351;">
+            <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="#E0A229"/></svg>
+          </div>
+          <div class="tile-cell hide-sm" style="background:#C6817B;">
+            <svg width="24" height="16" viewBox="0 0 24 16"><path d="M0 8Q6 14 12 8T24 8" fill="none" stroke="#1E434C" stroke-width="2.5"/></svg>
+          </div>
+          <div class="tile-cell hide-sm" style="background:#F4EFE0;">
+            <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4" fill="#7F9351"/><circle cx="16" cy="8" r="4" fill="#7F9351"/><circle cx="8" cy="16" r="4" fill="#7F9351"/><circle cx="16" cy="16" r="4" fill="#7F9351"/></svg>
+          </div>
+          <div class="tile-cell hide-sm" style="background:#1E434C;">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 4L20 19H4Z" fill="#E0A229"/></svg>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Hero Block -->
+          <div class="bento-cell bento-hero">
+            <svg class="hero-star-left" width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M24 2L28 16L42 12L32 24L42 36L28 32L24 46L20 32L6 36L16 24L6 12L20 16L24 2Z" fill="#E0A229"/>
+            </svg>
+            <svg class="hero-star-right" width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <circle cx="16" cy="16" r="9" fill="#7F9351"/>
+              <circle cx="32" cy="16" r="9" fill="#7F9351"/>
+              <circle cx="16" cy="32" r="9" fill="#7F9351"/>
+              <circle cx="32" cy="32" r="9" fill="#7F9351"/>
+              <circle cx="24" cy="24" r="4" fill="#F4EFE0"/>
+            </svg>
+
+            <div class="hero-eyebrow">
+              <span>✦</span>
+              <span>CAMP • NEW YEAR EVENT</span>
+              <span>✦</span>
+            </div>
+
+            <h1 class="hero-title">We invite you to attend the New Year Event</h1>
+
+            <div class="plus-one-stamp">
+              <span>🎟</span>
+              <span>You get to invite a plus one!</span>
+            </div>
+          </div>
+
+          <!-- Offer 1: Visitors Free Consultation -->
+          <div class="bento-cell bento-offer-left">
+            <div>
+              <span class="offer-tag tag-cream">For All Visitors</span>
+              <h2 class="offer-title" style="margin-top:0.85rem;">Free Consultation Session</h2>
+              <p class="offer-desc" style="margin-top:0.6rem;">
+                Any visitor attending the New Year Event receives a complimentary consultation session — come explore, ask questions, and start the year with clarity.
+              </p>
+            </div>
+            <svg class="offer-icon-corner" width="54" height="54" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+              <path d="M10 48C18 28 32 16 52 10C46 32 32 46 10 48Z" fill="#E0A229"/>
+              <circle cx="20" cy="20" r="8" fill="#F4EFE0"/>
+            </svg>
+          </div>
+
+          <!-- Offer 2: Student Referrals -->
+          <div class="bento-cell bento-offer-right">
+            <div>
+              <span class="offer-tag tag-tangerine">Student Referral Perk</span>
+              <h2 class="offer-title" style="margin-top:0.85rem;">Huge Offers for Both of You</h2>
+              <p class="offer-desc" style="margin-top:0.6rem;">
+                Any student who refers a friend unlocks <strong>huge offers</strong> — and your friend gets them too. Celebrate the New Year together and both save big!
+              </p>
+            </div>
+            <svg class="offer-icon-corner" width="58" height="44" viewBox="0 0 72 52" fill="none" aria-hidden="true">
+              <circle cx="24" cy="26" r="18" fill="#E0A229"/>
+              <circle cx="48" cy="26" r="18" fill="#1E434C"/>
+              <path d="M36 12C39.5 16 41.5 20.8 41.5 26C41.5 31.2 39.5 36 36 40C32.5 36 30.5 31.2 30.5 26C30.5 20.8 32.5 16 36 12Z" fill="#E55928"/>
+            </svg>
+          </div>
+
+          <!-- Warm Callout Strip -->
+          <div class="bento-cell bento-strip">
+            <div class="strip-meta">
+              <div class="strip-badge" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3L21 20H3L12 3Z" fill="#F4EFE0"/>
+                  <path d="M12 11L16.5 20H7.5L12 11Z" fill="#E0A229"/>
+                </svg>
+              </div>
+              <div>
+                <div class="strip-title">Bring Your Plus One &amp; Kick Off the New Year</div>
+                <div class="strip-sub">Save your spot below to generate your guest pass and claim your perk.</div>
+              </div>
+            </div>
+            <button id="celebrateAgainBtn" class="btn-ghost" type="button">
+              <span>🎉</span>
+              <span>Pop Confetti</span>
+            </button>
+          </div>
+
+          <!-- Actions Footer -->
+          <div class="bento-cell bento-actions">
+            <button id="rsvpOpenBtn" class="btn-primary" type="button">
+              <span>RSVP &amp; Plus One</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button id="copyInviteBtn" class="btn-secondary" type="button">
+              <span>Copy Invite Text</span>
+            </button>
+            <button id="closeCardBtn" class="btn-ghost" type="button">
+              <span>Fold Envelope</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- RSVP Modal -->
+  <div id="rsvpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rsvpTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="rsvpTitle">Save Your Spot</h2>
+        <button id="rsvpCloseBtn" class="modal-close" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="rsvpForm">
+          <div class="field" style="margin-bottom:0.85rem;">
+            <label for="guestName">Your Name</label>
+            <input id="guestName" type="text" placeholder="Enter your full name" required />
+          </div>
+          <div class="field" style="margin-bottom:0.85rem;">
+            <label for="plusOneName">Your Plus One's Name (Optional)</label>
+            <input id="plusOneName" type="text" placeholder="Who are you bringing?" />
+          </div>
+          <div class="field" style="margin-bottom:1.1rem;">
+            <label for="guestType">I'm Attending As</label>
+            <select id="guestType">
+              <option value="visitor">Visitor — Free Consultation Session</option>
+              <option value="student">Student Referring a Friend — Huge Offers for Both</option>
+            </select>
+          </div>
+          <button class="btn-primary" type="submit" style="width:100%;">
+            <span>Generate My Event Pass</span>
+          </button>
+        </form>
+
+        <div id="passConfirmation" class="hidden">
+          <div class="pass-ticket">
+            <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.14em;color:#EBB548;text-transform:uppercase;">CAMP • New Year Event Pass</div>
+            <div id="passHolder" style="font-family:'Fraunces',serif;font-size:1.4rem;font-weight:700;margin-top:0.4rem;"></div>
+            <div id="passPlusOne" style="font-size:0.88rem;opacity:0.9;margin-top:0.2rem;"></div>
+            <div id="passPerk" style="font-size:0.84rem;background:rgba(244,239,224,0.14);border-radius:8px;padding:0.5rem 0.7rem;margin-top:0.8rem;"></div>
+            <div id="passCode" class="pass-code">CAMP-2027</div>
+          </div>
+          <button id="editRsvpBtn" class="btn-ghost" type="button" style="width:100%;margin-top:0.85rem;">Edit Details</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const closedStage = document.getElementById('closedStage');
+      const openStage = document.getElementById('openStage');
+      const envelopeTrigger = document.getElementById('envelopeTrigger');
+      const openBtn = document.getElementById('openBtn');
+      const closeCardBtn = document.getElementById('closeCardBtn');
+      const celebrateAgainBtn = document.getElementById('celebrateAgainBtn');
+      const copyInviteBtn = document.getElementById('copyInviteBtn');
+      const soundToggle = document.getElementById('soundToggle');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundLabel = document.getElementById('soundLabel');
+      const rsvpOpenBtn = document.getElementById('rsvpOpenBtn');
+      const rsvpModal = document.getElementById('rsvpModal');
+      const rsvpCloseBtn = document.getElementById('rsvpCloseBtn');
+      const rsvpForm = document.getElementById('rsvpForm');
+      const passConfirmation = document.getElementById('passConfirmation');
+      const editRsvpBtn = document.getElementById('editRsvpBtn');
+      const toastEl = document.getElementById('toast');
+
+      let soundEnabled = true;
+      let isOpening = false;
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      // Soft Web Audio chime when opening the invitation
+      function playChime() {
+        if (!soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.085);
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.085);
+            gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + i * 0.085 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.085 + 0.65);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.085);
+            osc.stop(ctx.currentTime + i * 0.085 + 0.7);
+          });
+        } catch (err) {
+          // Silently ignore audio errors
+        }
+      }
+
+      function launchConfetti() {
+        if (typeof confetti !== 'function') return;
+        const colors = ['#1E434C', '#7F9351', '#C6817B', '#E0A229', '#E55928', '#F4EFE0'];
+        confetti({
+          particleCount: 65,
+          spread: 70,
+          origin: { y: 0.58 },
+          colors: colors
+        });
+        setTimeout(() => {
+          confetti({
+            particleCount: 35,
+            angle: 60,
+            spread: 55,
+            origin: { x: 0.15, y: 0.65 },
+            colors: colors
+          });
+          confetti({
+            particleCount: 35,
+            angle: 120,
+            spread: 55,
+            origin: { x: 0.85, y: 0.65 },
+            colors: colors
+          });
+        }, 200);
+      }
+
+      function openInvitation() {
+        if (isOpening) return;
+        isOpening = true;
+        playChime();
+        envelopeTrigger.classList.add('opening');
+        launchConfetti();
+
+        setTimeout(() => {
+          closedStage.classList.add('hidden');
+          openStage.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          isOpening = false;
+        }, 900);
+      }
+
+      function closeInvitation() {
+        envelopeTrigger.classList.remove('opening');
+        openStage.classList.add('hidden');
+        closedStage.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      envelopeTrigger.addEventListener('click', openInvitation);
+      envelopeTrigger.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openInvitation();
+        }
+      });
+      openBtn.addEventListener('click', openInvitation);
+      closeCardBtn.addEventListener('click', closeInvitation);
+
+      celebrateAgainBtn.addEventListener('click', () => {
+        playChime();
+        launchConfetti();
+      });
+
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+        soundLabel.textContent = soundEnabled ? 'Sound On' : 'Muted';
+      });
+
+      // Copy invitation text with fallback
+      const inviteText =
+        "CAMP — New Year Event Invitation!\n\n" +
+        "We invite you to attend the New Year Event — and you get to invite a plus one!\n" +
+        "• Visitors get a FREE consultation session.\n" +
+        "• Any student who refers a friend: BOTH of you get huge offers!";
+
+      copyInviteBtn.addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(inviteText).then(() => {
+            showToast('Invitation text copied!');
+          }).catch(() => fallbackCopy(inviteText));
+        } else {
+          fallbackCopy(inviteText);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Invitation text copied!');
+        } catch (err) {
+          showToast('Could not copy automatically.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // RSVP Modal interactions
+      function openModal() {
+        rsvpModal.classList.remove('hidden');
+      }
+      function closeModal() {
+        rsvpModal.classList.add('hidden');
+      }
+
+      rsvpOpenBtn.addEventListener('click', openModal);
+      rsvpCloseBtn.addEventListener('click', closeModal);
+      rsvpModal.addEventListener('click', (e) => {
+        if (e.target === rsvpModal) closeModal();
+      });
+
+      rsvpForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('guestName').value.trim() || 'Guest';
+        const plusOne = document.getElementById('plusOneName').value.trim();
+        const type = document.getElementById('guestType').value;
+
+        document.getElementById('passHolder').textContent = name;
+        document.getElementById('passPlusOne').textContent = plusOne
+          ? '+1 Guest: ' + plusOne
+          : '+1 Guest Spot Included';
+
+        document.getElementById('passPerk').textContent =
+          type === 'student'
+            ? 'Student Referral Perk: Huge offers unlocked for both you & your friend!'
+            : 'Visitor Perk: Includes a FREE consultation session at the event.';
+
+        const rand = Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('passCode').textContent = 'CAMP-' + rand;
+
+        rsvpForm.classList.add('hidden');
+        passConfirmation.classList.remove('hidden');
+        playChime();
+        launchConfetti();
+        showToast('Your guest pass is ready!');
+      });
+
+      editRsvpBtn.addEventListener('click', () => {
+        passConfirmation.classList.add('hidden');
+        rsvpForm.classList.remove('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>
